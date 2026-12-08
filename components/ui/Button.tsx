@@ -10,6 +10,8 @@ interface ButtonProps {
   href?: string;
   variant?: Variant;
   small?: boolean;
+  /** Hero size, as the Leads "Enter demo" button. */
+  large?: boolean;
   disabled?: boolean;
   autoFocus?: boolean;
   className?: string;
@@ -28,12 +30,14 @@ const base =
   'transition-all duration-200 ease-demo disabled:opacity-40 disabled:cursor-not-allowed';
 
 const variants: Record<Variant, string> = {
-  // Signal gold fill with near-black text — measured 10.00:1.
+  // Cyan fill, #050505 text (11.5:1). The glow grows and the button lifts
+  // 2px on hover, as in Leads.
   primary:
-    'bg-accent text-on-accent shadow-glow-accent hover:bg-accent-hover ' +
-    'hover:shadow-glow-accent-lg active:translate-y-px',
+    'bg-accent text-on-accent shadow-btn hover:bg-accent-hover hover:shadow-btn-hover ' +
+    'hover:-translate-y-0.5 active:translate-y-px',
+  // Secondary: transparent with a hairline; fills on hover.
   ghost:
-    'border border-border-hi bg-card/70 text-foreground hover:bg-card-hover hover:border-accent/40',
+    'border border-border bg-transparent text-foreground hover:bg-card-hover hover:border-border-hi',
   quiet: 'text-muted hover:text-foreground',
 };
 
@@ -43,6 +47,7 @@ export function Button({
   href,
   variant = 'primary',
   small = false,
+  large = false,
   disabled = false,
   autoFocus = false,
   className = '',
@@ -54,7 +59,9 @@ export function Button({
   // minimum on phones only (see globals.css).
   const size = small
     ? 'h-7 px-3 text-[12px]'
-    : 'demo-cta h-9 px-4 text-[15px] leading-none';
+    : large
+      ? 'px-9 py-4 text-lg leading-none'
+      : 'demo-cta h-9 px-4 text-[15px] leading-none';
 
   const cls = `${base} ${variants[variant]} ${size} ${pulse ? 'demo-next-pulse' : ''} ${className}`;
 

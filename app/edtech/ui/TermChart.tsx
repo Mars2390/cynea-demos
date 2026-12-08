@@ -148,7 +148,7 @@ export function TermChart({
       {/* Tooltip, positioned in percent so it follows the responsive SVG. */}
       {hover !== null && (
         <div
-          className="pointer-events-none absolute top-2 z-10 min-w-[168px] rounded-[10px] border border-border bg-card px-3 py-2 text-[11px] shadow-[0_8px_24px_-12px_rgb(38_32_20/0.25)]"
+          className="pointer-events-none absolute top-2 z-10 min-w-[168px] rounded-[10px] border border-border bg-card px-3 py-2 text-[11px] shadow-[0_8px_24px_-12px_rgb(0_0_0/0.8)]"
           style={{
             left: `${(x(hover) / W) * 100}%`,
             transform: x(hover) > W * 0.62 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)',

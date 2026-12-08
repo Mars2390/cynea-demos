@@ -52,12 +52,14 @@ export function LookSwitch({ corner = false }: { corner?: boolean }) {
       onClick={toggle}
       aria-pressed={glass}
       title="Prototype: switch between the original look and Aurora Glass"
-      className="demo-tap inline-flex h-7 shrink-0 items-center rounded-btn border border-border-hi bg-card/70 px-2.5 font-mono text-[10px] uppercase tracking-eyebrow text-muted transition-all duration-200 ease-demo hover:text-foreground print:hidden"
+      className="demo-tap inline-flex h-7 shrink-0 items-center rounded-btn border border-border bg-transparent px-2.5 font-mono text-[10px] uppercase tracking-eyebrow text-muted transition-all duration-200 ease-demo hover:border-border-hi hover:bg-card-hover hover:text-foreground print:hidden"
     >
       Look · {glass ? 'Glass' : 'Flat'}
     </button>
   );
 
   if (!corner) return button;
-  return <div className="absolute right-4 top-4 z-10 sm:right-5 sm:top-5">{button}</div>;
+  // top-12 clears the sticky "Demo mode" banner on the suite hero and ready
+  // screens (about 30px tall); the hub has no banner and loses nothing.
+  return <div className="absolute right-4 top-12 z-10 sm:right-5">{button}</div>;
 }

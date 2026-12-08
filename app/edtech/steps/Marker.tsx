@@ -170,7 +170,7 @@ export function StepMarker() {
             Turnaround · feedback to learners
           </span>
           <div className="mt-2 flex items-baseline gap-3">
-            <span className="font-display text-[34px] leading-none tabular-nums text-foreground">
+            <span className="font-display text-[36px] leading-none tabular-nums text-foreground">
               <RollingNumber value={2} from={21} direction="down" run={done} />
             </span>
             <span className="text-[13px] text-muted">days, was {markerTotals.turnaround.before}</span>

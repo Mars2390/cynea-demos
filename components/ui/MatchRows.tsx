@@ -20,7 +20,7 @@ const gbp = (n: number) =>
  * Three-column reconciliation: BANK FEED | INVOICES | LEDGER.
  *
  * Rows "snap" together one at a time — the three cells slide in from their
- * own column and a lime tick lands once all three agree. On a phone the row
+ * own column and a green tick lands once all three agree. On a phone the row
  * stacks so each of the three sources stays legible.
  */
 export function MatchRows({

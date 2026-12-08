@@ -1,4 +1,4 @@
-import type { Step } from '@/lib/types';
+import type { Step, SuiteIntro, SuiteReady } from '@/lib/types';
 
 export const agent = {
   name: 'Compliance',
@@ -71,7 +71,16 @@ export const steps: Step[] = [
 ];
 
 /** Terminal state, reached at /compliance/ready. */
-export const readyStep = {
+/** Opening hero, laid out as the Leads demo's. */
+export const intro: SuiteIntro = {
+  heading: 'One importer’s compliance year,',
+  headingAccent: 'end to end.',
+  sub:
+    'Watch six Cynea agents handle regulatory watch, KYC screening, EUDR due diligence, CBAM reporting, ESG data and the audit trail. Every screen is prefilled. Just click through.',
+  chips: ['No sign-in', 'Sample data', 'Nothing is sent', 'Six agents'],
+};
+
+export const readyStep: SuiteReady = {
   id: 'ready',
   heading: 'This is what a compliance department on Cynea looks like.',
   sub: 'Six agents. One workflow. Every regulation covered.',

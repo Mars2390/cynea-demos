@@ -1,4 +1,4 @@
-import type { Step } from '@/lib/types';
+import type { Step, SuiteIntro, SuiteReady } from '@/lib/types';
 
 export const agent = {
   name: 'EdTech',
@@ -86,7 +86,16 @@ export const descriptions: Record<string, string> = {
 };
 
 /** Terminal state, reached at /edtech/ready. */
-export const readyStep = {
+/** Opening hero, laid out as the Leads demo's. */
+export const intro: SuiteIntro = {
+  heading: 'Teachers keep the judgement.',
+  headingAccent: 'Agents take the busywork.',
+  sub:
+    'Watch six Cynea agents carry one school term: assessment generation, marking and feedback, curriculum mapping, learner progress, study support and school communications. Every screen is prefilled. Just click through.',
+  chips: ['No sign-in', 'Sample data', 'Nothing is sent', 'Six agents'],
+};
+
+export const readyStep: SuiteReady = {
   id: 'ready',
   heading: 'This is what teaching looks like on Cynea.',
   sub: 'Six agents. One term. Teachers keep the judgement.',

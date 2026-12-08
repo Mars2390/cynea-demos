@@ -1,4 +1,4 @@
-import type { Step } from '@/lib/types';
+import type { Step, SuiteIntro, SuiteReady } from '@/lib/types';
 
 export const agent = {
   name: 'Finance',
@@ -86,7 +86,16 @@ export const descriptions: Record<string, string> = {
 };
 
 /** Terminal state, reached at /finance/ready. */
-export const readyStep = {
+/** Opening hero, laid out as the Leads demo's. */
+export const intro: SuiteIntro = {
+  heading: 'The numbers, handled,',
+  headingAccent: 'from bookkeeping to board pack.',
+  sub:
+    'Watch six Cynea agents close one financial month: invoice capture, reconciliation, expense audit, anomaly detection, cash forecasting and board reporting. Every screen is prefilled. Just click through.',
+  chips: ['No sign-in', 'Sample data', 'Nothing is sent', 'Six agents'],
+};
+
+export const readyStep: SuiteReady = {
   id: 'ready',
   heading: 'This is what finance looks like on Cynea.',
   sub: 'Six agents. One workflow. From invoice to board pack.',

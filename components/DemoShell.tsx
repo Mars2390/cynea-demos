@@ -6,13 +6,13 @@ import type { Step } from '@/lib/types';
 import { Stepper } from './Stepper';
 import { MeshBackground } from './MeshBackground';
 import { TopProgressBar } from './TopProgressBar';
-import { CHROME_TOP } from '@/lib/scroll';
 import { LookSwitch } from './LookSwitch';
+import { DemoBanner, bannerChip } from './DemoBanner';
 
 /**
  * Chrome shared by every agent demo:
  *   0. ambient mesh + thin top progress bar
- *   1. "Demo mode" strip
+ *   1. "Demo mode" banner (shared with the hero screens)
  *   2. app header (agent name, Guide + Auto-play toggles)
  *   3. step bar (eyebrow + title) and the segmented stepper
  */
@@ -57,49 +57,32 @@ export function DemoShell({
       <MeshBackground stepId={stepId} />
       <TopProgressBar progress={progress} />
 
-      {/* 1 — demo mode strip */}
-      <div
-        data-chrome={CHROME_TOP}
-        className="sticky top-0 z-40 border-b border-accent/20 bg-background/70 backdrop-blur-xl"
-      >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 sm:px-5">
-          <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-eyebrow text-accent">
-            <span
-              aria-hidden
-              className="demo-pulse-dot h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
-            />
-            Demo mode
-          </span>
-          <span className="hidden font-mono text-[10px] uppercase tracking-eyebrow text-muted md:block">
-            Cynea AI · guided demo
-          </span>
-          <button
-            type="button"
-            onClick={onSkip}
-            className="demo-tap shrink-0 font-mono text-[10px] uppercase tracking-eyebrow text-muted transition-colors hover:text-accent"
-          >
+      {/* 1 — demo mode banner */}
+      <DemoBanner
+        action={
+          <button type="button" onClick={onSkip} className={bannerChip}>
             Skip to results →
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* 2 — app header */}
-      <header className="border-b border-border bg-background/50 backdrop-blur-xl">
+      <header className="border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-baseline gap-2.5">
             <Link
               href="/"
-              className="font-display text-[18px] font-semibold tracking-[-0.4px] text-foreground transition-colors hover:text-accent sm:text-[19px]"
+              className="font-display text-[18px] font-semibold tracking-display text-foreground transition-colors hover:text-accent sm:text-[19px]"
             >
               Cynea
             </Link>
             <span aria-hidden className="text-border-hi">
               /
             </span>
-            <span className="font-display text-[18px] font-semibold tracking-[-0.4px] text-accent sm:text-[19px]">
+            <span className="font-display text-[18px] font-semibold tracking-display text-accent sm:text-[19px]">
               {agent}
             </span>
-            <span className="hidden truncate text-[12px] text-muted lg:block">
+            <span className="hidden truncate text-[13px] text-muted lg:block">
               {tagline}
             </span>
           </div>
@@ -130,7 +113,7 @@ export function DemoShell({
           <span className="font-mono text-[10px] uppercase tracking-eyebrow text-accent">
             Step {step.number} of {steps.length} · {step.name}
           </span>
-          <h1 className="mt-2.5 max-w-3xl font-display text-[27px] font-semibold leading-[1.1] tracking-display text-foreground xs:text-[32px] sm:text-[40px] lg:text-[46px]">
+          <h1 className="mt-2.5 max-w-3xl font-display text-3xl font-semibold tracking-display text-foreground text-balance sm:text-4xl">
             {step.title}
           </h1>
           {step.role && (
@@ -176,7 +159,7 @@ function Toggle({
       className={`demo-tap inline-flex h-7 items-center gap-2 rounded-btn border px-2.5 transition-all duration-200 ease-demo ${
         on
           ? 'border-accent/45 bg-accent/10 text-accent'
-          : 'border-border-hi bg-card/70 text-muted hover:border-border-hi hover:text-foreground'
+          : 'border-border bg-transparent text-muted hover:border-border-hi hover:bg-card-hover hover:text-foreground'
       }`}
     >
       <span

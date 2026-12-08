@@ -235,7 +235,7 @@ export function StepIntake() {
           <span className="mb-2 block font-mono text-[10px] uppercase tracking-eyebrow text-muted">
             Enquiry to opened matter
           </span>
-          <span className="block font-display text-[30px] font-semibold leading-none text-foreground">
+          <span className="block font-display text-[36px] font-semibold leading-none text-foreground">
             <Counter to={intakeTotals.minutes} run={loaded} />
             <span className="ml-1.5 text-[14px] font-normal text-muted">minutes</span>
           </span>

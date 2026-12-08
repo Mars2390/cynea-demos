@@ -22,7 +22,7 @@ import {
  *
  * The flagship. A single reading cursor moves down the clauses; each row is
  * resolved once and stays resolved. The colour discipline is deliberate:
- * clauses that match the playbook get only a lime rail and a tick, so the
+ * clauses that match the playbook get only a green rail and a tick, so the
  * three that do not — amber for non-standard, vermilion for a missing
  * protection — are the only rows that carry a tint, a pill and a reason.
  * Five quiet rows, three loud ones. That is what makes the mark-up readable.

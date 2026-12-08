@@ -68,10 +68,10 @@ export default function HubPage() {
           <span className="font-mono text-[10px] uppercase tracking-eyebrow text-accent">
             Cynea AI · guided demos
           </span>
-          <h1 className="mt-4 font-display text-[34px] font-semibold leading-[1.05] tracking-display text-foreground xs:text-[40px] sm:text-[52px] lg:text-display">
+          <h1 className="mt-4 font-display text-4xl font-semibold tracking-display text-foreground sm:text-5xl md:text-6xl">
             Cynea Agent Demos
           </h1>
-          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">
+          <p className="mt-5 max-w-xl text-lg text-muted">
             Guided, click-through demos of every Cynea agent.
           </p>
         </header>

@@ -293,7 +293,7 @@ export function GuideBubble({
         onClick={advance}
         aria-live="polite"
         aria-label="Guide. Click to advance."
-        className={`demo-glass demo-rise fixed bottom-4 left-4 z-[70] max-w-[calc(100vw-2rem)] cursor-pointer rounded-card p-4 text-left transition-[color,border-color,opacity] duration-200 hover:border-accent/40 sm:bottom-5 sm:left-5 sm:max-w-[360px] ${scrolling && yielding ? 'demo-bubble-yield' : ''}`}
+        className={`demo-guide demo-rise fixed bottom-4 left-4 z-[70] max-w-[calc(100vw-2rem)] cursor-pointer rounded-card p-4 text-left transition-[color,border-color,opacity] duration-200 hover:border-accent/40 sm:bottom-5 sm:left-5 sm:max-w-[360px] ${scrolling && yielding ? 'demo-bubble-yield' : ''}`}
       >
         <div className="mb-2 flex items-center gap-2">
           <span

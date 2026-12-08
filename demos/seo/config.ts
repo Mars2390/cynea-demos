@@ -1,4 +1,4 @@
-import type { Step } from '@/lib/types';
+import type { Step, SuiteIntro, SuiteReady } from '@/lib/types';
 
 export const agent = {
   name: 'SEO',
@@ -74,7 +74,16 @@ export const descriptions: Record<string, string> = {
 };
 
 /** Terminal state, reached at /seo/ready. */
-export const readyStep = {
+/** Opening hero, laid out as the Leads demo's. */
+export const intro: SuiteIntro = {
+  heading: 'Rankings built on process,',
+  headingAccent: 'not luck.',
+  sub:
+    'Watch five Cynea agents run one month at a mid-size site: keyword research, content briefs, on-page optimisation, technical crawling and rank tracking. Every screen is prefilled. Just click through.',
+  chips: ['No sign-in', 'Sample data', 'Nothing is sent', 'Five agents'],
+};
+
+export const readyStep: SuiteReady = {
   id: 'ready',
   heading: 'This is what SEO looks like on Cynea.',
   sub: 'Five agents. One month. From query map to rank movement.',

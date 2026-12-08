@@ -8,7 +8,7 @@ const tones: Record<Tone, string> = {
   success: 'border-success/40 bg-success/10 text-success',
   secondary:
     'border-accent-secondary/40 bg-accent-secondary/10 text-accent-secondary',
-  muted: 'border-border-hi bg-card-hover text-muted',
+  muted: 'border-border-hi bg-card-hover/60 text-muted',
   warn: 'border-warning/40 bg-warning/10 text-warning',
   error: 'border-error/50 bg-error/10 text-error',
 };
@@ -40,7 +40,8 @@ export function Pill({
     <span
       data-guide={guide}
       data-tone={tone}
-      className={`demo-pill inline-flex items-center gap-2 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-eyebrow ${tones[tone]} ${className}`}
+      // Cynea chip: DM Sans 11px/500, fully rounded, 2px × 8px.
+      className={`demo-pill inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 font-sans text-[11px] font-medium ${tones[tone]} ${className}`}
     >
       {dot && (
         <span

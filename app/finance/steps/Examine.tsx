@@ -17,7 +17,7 @@ const gbp = (n: number) =>
  * STEP 3 — EXAMINE · Expense Audit Agent
  *
  * Five claims run through three policy checks each. The outcome colours are
- * the semantic ones: lime approved, red rejected, amber escalated — the
+ * the semantic ones: green approved, red rejected, amber escalated — the
  * viewer should be able to read the result of any card from its colour alone.
  */
 export function StepExamine() {

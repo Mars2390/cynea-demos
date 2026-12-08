@@ -1,18 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { DemoShell } from '@/components/DemoShell';
 import { GuideBubble } from '@/components/GuideBubble';
 import { StepFooter } from '@/components/StepFooter';
 import { MeshBackground } from '@/components/MeshBackground';
 import { ParticleBackground } from '@/components/ParticleBackground';
-import { Button } from '@/components/ui/Button';
-import { Pill } from '@/components/ui/Pill';
 import { LookSwitch } from '@/components/LookSwitch';
+import { SuiteIntroScreen, SuiteReadyScreen } from '@/components/SuiteScreens';
+import { INTRO } from '@/lib/suite';
 import { useIntroSettled, useKeyboard, useReducedMotion } from '@/lib/hooks';
 import { tweenScrollTo } from '@/lib/scroll';
-import { agent, descriptions, readyStep, steps } from '@/demos/finance/config';
+import { agent, descriptions, intro, readyStep, steps } from '@/demos/finance/config';
 import { guide } from '@/demos/finance/guide';
 import {
   StepAnomaly,
@@ -29,19 +28,19 @@ const BASE = '/finance';
 const isValidStep = (id: string) =>
   id === READY || steps.some((s) => s.id === id);
 
+/** The bare route (/finance) is the opening hero. */
+const urlFor = (id: string) => (id === INTRO ? BASE : `${BASE}/${id}`);
+
 /** Derives the step id from a pathname like /finance/forecast. */
 function stepFromPathname(pathname: string): string {
   const segment = pathname.replace(/\/+$/, '').split('/').pop() ?? '';
-  return isValidStep(segment) ? segment : steps[0].id;
+  return isValidStep(segment) ? segment : INTRO;
 }
 
 /**
  * The Finance suite: six agents told as one financial month.
  *
- * Same engine as Compliance. The one structural difference is the palette:
- * the root carries data-suite="finance", which re-points every colour token
- * to the "Tape" fork in globals.css. No component below knows which suite it
- * is in — they compose through the same rgb(var(--x-ch) / a) tokens.
+ * Same engine and the same Cynea Dark palette as every other suite.
  *
  * No ?step= back-compat: /finance is a new route with no legacy links.
  */
@@ -66,7 +65,7 @@ export function FinanceDemo({ initialStep }: { initialStep: string }) {
 
   const goto = useCallback((id: string) => {
     setStepId(id);
-    window.history.pushState({}, '', `${BASE}/${id}`);
+    window.history.pushState({}, '', urlFor(id));
   }, []);
 
   /**
@@ -101,6 +100,10 @@ export function FinanceDemo({ initialStep }: { initialStep: string }) {
   const isReady = stepId === READY;
 
   const next = useCallback(() => {
+    if (stepId === INTRO) {
+      goto(steps[0].id);
+      return;
+    }
     const i = steps.findIndex((s) => s.id === stepId);
     if (i === -1) return;
     goto(i === steps.length - 1 ? READY : steps[i + 1].id);
@@ -113,6 +116,7 @@ export function FinanceDemo({ initialStep }: { initialStep: string }) {
     }
     const i = steps.findIndex((s) => s.id === stepId);
     if (i > 0) goto(steps[i - 1].id);
+    else if (i === 0) goto(INTRO);
   }, [stepId, isReady, goto]);
 
   /** Full reset: clears fired cues and remounts the step subtree. */
@@ -143,19 +147,35 @@ export function FinanceDemo({ initialStep }: { initialStep: string }) {
   /** 0–1 across the whole flow, including the ready screen. */
   const progress = isReady ? 1 : (activeIndex + 1) / (steps.length + 1);
 
-  if (isReady) {
+  if (stepId === INTRO) {
     return (
-      <div data-suite="finance" className="isolate min-h-screen bg-background">
+      <div className="isolate min-h-screen bg-background">
         <MeshBackground stepId="finance-ready" />
         <ParticleBackground />
         <LookSwitch corner />
-        <ReadyScreen onReplay={replay} />
+        <SuiteIntroScreen
+          intro={intro}
+          bookHref={readyStep.bookHref}
+          onEnter={next}
+          onSkip={() => goto(READY)}
+        />
+      </div>
+    );
+  }
+
+  if (isReady) {
+    return (
+      <div className="isolate min-h-screen bg-background">
+        <MeshBackground stepId="finance-ready" />
+        <ParticleBackground />
+        <LookSwitch corner />
+        <SuiteReadyScreen ready={readyStep} onReplay={replay} />
       </div>
     );
   }
 
   return (
-    <div data-suite="finance" className="isolate min-h-screen bg-background">
+    <div className="isolate min-h-screen bg-background">
       <ParticleBackground />
 
       <DemoShell
@@ -202,66 +222,6 @@ export function FinanceDemo({ initialStep }: { initialStep: string }) {
         firedEvents={firedEvents}
         onAdvanceRef={advanceCueRef}
       />
-    </div>
-  );
-}
-
-/* ======================================================================== */
-
-function ReadyScreen({ onReplay }: { onReplay: () => void }) {
-  return (
-    <div className="demo-stage relative flex min-h-screen flex-col items-center justify-center px-5 py-24 text-center">
-      <div className="demo-rise demo-scrim relative">
-        <span
-          aria-hidden
-          className="relative mx-auto mb-8 flex h-14 w-14 items-center justify-center"
-        >
-          <span className="demo-orb-ring absolute h-14 w-14 rounded-full bg-accent/25" />
-          <span className="demo-orb flex h-10 w-10 items-center justify-center rounded-full border border-accent/50 bg-accent/15 shadow-glow-accent">
-            <span className="h-2.5 w-2.5 rounded-full bg-accent" />
-          </span>
-        </span>
-
-        <Pill tone="accent" className="mb-6">
-          Demo complete
-        </Pill>
-
-        <h1 className="mx-auto max-w-3xl font-display text-[27px] font-semibold leading-[1.1] tracking-display text-foreground xs:text-[32px] sm:text-[40px] lg:text-[48px]">
-          {readyStep.heading}
-        </h1>
-
-        <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[17px]">
-          {readyStep.sub}
-        </p>
-
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Button href={readyStep.bookHref} pulse>
-            {readyStep.bookLabel}
-          </Button>
-          <Button variant="ghost" onClick={onReplay}>
-            {readyStep.replayLabel}
-          </Button>
-        </div>
-
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
-          {readyStep.trustPills.map((t) => (
-            <Pill key={t} tone="muted">
-              {t}
-            </Pill>
-          ))}
-        </div>
-
-        <p className="mx-auto mt-10 max-w-xl border-t border-border pt-6 text-[12px] leading-relaxed text-dim">
-          {readyStep.disclaimer}
-        </p>
-
-        <Link
-          href="/"
-          className="mt-8 inline-block font-mono text-[10px] uppercase tracking-eyebrow text-muted transition-colors hover:text-accent"
-        >
-          ← All Cynea demos
-        </Link>
-      </div>
     </div>
   );
 }

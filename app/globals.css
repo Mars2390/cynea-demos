@@ -3,43 +3,48 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   DESIGN TOKENS — "Tribunal" palette
-   Ink-indigo ground, signal gold accent. Green is reserved for Pass states.
+   DESIGN TOKENS — "Cynea Dark", the one palette for every suite and the hub.
+   Matches the Leads demo (leads.cynea.ai/demo) value for value.
 
    Colours are declared as SPACE-SEPARATED CHANNEL TRIPLETS (`--x-ch`) so that
    Tailwind can compose alpha against them via `rgb(var(--x-ch) / <alpha-value>)`.
    This is load-bearing: when a colour is declared as a hex-valued var, every
    `bg-accent/10`-style utility is silently dropped at build time and the
-   element renders with no colour at all.
+   element renders with no colour at all. With the triplets, `bg-card/80`
+   compiles to `rgb(14 14 14 / 0.8)` and renders exactly.
 
    `--x` is the opaque convenience form for hand-written CSS.
    Mirrors lib/tokens.ts. Never hardcode a colour outside these two files.
    ========================================================================== */
 
 :root {
-  /* Ambient mesh strength. The defaults reproduce the original look; the
-     "glass" look raises them so the frosted panels have colour to show. */
-  --mesh-core: 0.17;
-  --mesh-mid: 0.05;
+  /* Ambient mesh strength. Kept low: Cynea Dark is a near-black ground and
+     the mesh is a faint cyan breath behind it, not an aurora. The "glass"
+     look raises these. */
+  --mesh-core: 0.12;
+  --mesh-mid: 0.035;
   --mesh-c: 0;
-  --mesh-vignette: 0.75;
+  --mesh-vignette: 0.8;
   --mesh-scrim: 0;
 
-  --background-ch: 7 8 14;
-  --card-ch: 14 16 24;
-  --card-hover-ch: 21 24 38;
-  --border-ch: 28 31 45;
-  --border-hi-ch: 42 46 64;
-  --foreground-ch: 242 243 248;
-  --muted-ch: 139 144 164;
-  --dim-ch: 122 127 147;
-  --accent-ch: 216 180 92;
-  --accent-hover-ch: 230 198 116;
-  --accent-secondary-ch: 109 140 255;
-  --success-ch: 63 203 142;
-  --warning-ch: 232 129 74;
-  --error-ch: 229 72 77;
-  --on-accent-ch: 10 10 10;
+  --background-ch: 5 5 5; /* #050505 */
+  --card-ch: 14 14 14; /* #0e0e0e */
+  --card-hover-ch: 21 21 21; /* #151515 */
+  --border-ch: 30 30 30; /* #1e1e1e */
+  --border-hi-ch: 42 42 42; /* #2a2a2a */
+  --foreground-ch: 245 245 245; /* #f5f5f5 */
+  --muted-ch: 138 138 138; /* #8a8a8a */
+  --dim-ch: 119 119 119; /* #777777 */
+  --accent-ch: 0 212 255; /* #00d4ff */
+  --accent-hover-ch: 0 184 230; /* #00b8e6 */
+  /* Not in the Leads palette, which has no second accent. The demos need one
+     for informational states that are neither brand nor pass/flag/fail
+     (e.g. a "Low" risk benchmark). Indigo-400: distinct from cyan, 6.8:1. */
+  --accent-secondary-ch: 129 140 248; /* #818cf8 */
+  --success-ch: 16 185 129; /* #10b981 */
+  --warning-ch: 245 158 11; /* #f59e0b */
+  --error-ch: 239 68 68; /* #ef4444 */
+  --on-accent-ch: 5 5 5; /* text on a cyan fill: #050505, 11.5:1 */
 
   --background: rgb(var(--background-ch));
   --card: rgb(var(--card-ch));
@@ -57,11 +62,22 @@
   --error: rgb(var(--error-ch));
   --on-accent: rgb(var(--on-accent-ch));
 
-  --grid-line: rgb(var(--foreground-ch) / 0.035);
+  --grid-line: rgb(255 255 255 / 0.04);
+
+  /* Guide bubble ground, and the spotlight that dims the page around a
+     target: a 9999px spread is the dimmer, the 4px ring and 30px glow mark
+     the target itself. */
+  --guide-bg: rgba(11, 15, 20, 0.9);
+  --spot-dim: rgba(3, 6, 10, 0.55);
+  --spot-ring: rgba(0, 212, 255, 0.25);
+
+  /* Primary button glow, resting and hovered. */
+  --btn-glow: 0 0 30px -6px rgba(0, 212, 255, 0.6);
+  --btn-glow-hover: 0 0 40px -4px rgba(0, 212, 255, 0.8);
 
   /* Ambient mesh hue, re-pointed per step by the demo shell. */
-  --mesh-a: var(--accent-secondary-ch);
-  --mesh-b: var(--accent-ch);
+  --mesh-a: var(--accent-ch);
+  --mesh-b: var(--accent-secondary-ch);
 
   /* Cursor position within a card, written by the sheen hook. */
   --sheen-x: 50%;
@@ -69,394 +85,27 @@
 }
 
 /* ==========================================================================
-   PALETTE FORK — "Tape", scoped to the Finance suite
-   Electric cyan primary, violet secondary, lime reserved for pass states.
-
-   This is a fork, not a replacement: Tribunal stays the default and the hub
-   and Compliance never see these values. Because every colour is declared as
-   a channel triplet and every consumer composes through rgb(var(--x-ch) / a),
-   re-pointing the triplets under one attribute is the entire override — no
-   component knows which suite it is in.
-
-   Measured contrast vs #05080F: foreground 18.15 · accent 11.09 · violet 7.36
-   · lime 11.50 · amber 12.00 · muted 6.60 · dim 5.29 · #06111A on cyan 10.54.
+   Micro-interactions shared by every suite: rows, stats and cards lift 2px
+   and pick up the accent edge on hover. (Named for the suites that
+   introduced them.) The lift is the individual `translate` property, not
+   `transform`: rows that entered with .demo-rise keep that animation's
+   filled transform, which would otherwise win over a hover transform.
+   Instant under reduced motion.
    ========================================================================== */
 
-[data-suite='finance'] {
-  --background-ch: 5 8 15;
-  --card-ch: 12 17 28;
-  --card-hover-ch: 18 24 40;
-  --border-ch: 26 33 51;
-  --border-hi-ch: 40 49 71;
-  --foreground-ch: 240 244 250;
-  --muted-ch: 138 148 172;
-  --dim-ch: 121 131 156;
-  --accent-ch: 34 211 238;
-  --accent-hover-ch: 103 232 249;
-  --accent-secondary-ch: 167 139 250;
-  --success-ch: 74 222 128;
-  --warning-ch: 251 191 36;
-  --error-ch: 248 113 113;
-  --on-accent-ch: 6 17 26;
-
-  --grid-line: rgb(var(--foreground-ch) / 0.04);
-}
-
-/* ==========================================================================
-   PALETTE FORK — "Bar", scoped to the Legal suite
-   Warm reddish-charcoal ground, claret accent, ivory secondary. Lime for
-   pass, amber for flag, vermilion for reject — chosen ΔE 35 from the claret
-   brand so a rejection never reads as branding.
-
-   Measured on card #14100F / ground #0A0708: foreground 16.4 / 17.7 · muted
-   7.2 / 7.6 · dim 5.2 / 5.6 · claret 4.6 / 4.9 · hover 5.4 / 5.7 · ivory
-   15.3 / 16.5 · lime 10.7 / 11.5 · amber 11.2 / 12.0 · vermilion 6.2 / 6.5
-   · ink on claret 4.9 (button text).
-   ========================================================================== */
-
-[data-suite='legal'] {
-  --background-ch: 10 7 8;
-  --card-ch: 20 16 15;
-  --card-hover-ch: 28 22 21;
-  --border-ch: 36 28 26;
-  --border-hi-ch: 53 41 42;
-  --foreground-ch: 245 240 232;
-  --muted-ch: 167 158 151;
-  --dim-ch: 142 133 126;
-  --accent-ch: 218 72 98;
-  --accent-hover-ch: 226 90 115;
-  --accent-secondary-ch: 242 232 213;
-  --success-ch: 74 222 128;
-  --warning-ch: 251 191 36;
-  --error-ch: 255 92 58;
-  --on-accent-ch: 10 7 8;
-
-  --grid-line: rgb(var(--foreground-ch) / 0.04);
-}
-
-/* ==========================================================================
-   PALETTE FORK — "Paper", scoped to the SEO suite. The first light suite.
-   Soft off-white ground, white cards, ink text, indigo accent. Green-800 for
-   pass, amber-800 for flag, red-700 for reject — the depths that clear AA as
-   text on white and on a frosted panel over the pastel mesh.
-
-   Measured on ground #F7F8FA / card #FFFFFF / worst glass panel:
-   foreground 17.8 / 18.9 / 16.6 · muted 7.2 / 7.7 / 6.7 · dim 5.5 / 5.9 / 5.1
-   · indigo 5.9 / 6.3 / 5.5 · hover 7.4 / 7.9 / 6.9 · secondary 5.1 / 5.4 / 4.8
-   · pass 6.7 / 7.1 / 6.3 · flag 6.7 / 7.1 / 6.2 · reject 6.1 / 6.5 / 5.7
-   · white on indigo 6.3 (button text).
-
-   Everything below the tokens is the light-mode counterpart of recipes that
-   assumed a dark ground: shadows go soft grey instead of black, highlights
-   go white instead of foreground, glows and the spotlight ring lose weight,
-   and the type stack becomes Fraunces / Inter (loaded by app/seo/layout.tsx).
-   ========================================================================== */
-
-[data-suite='seo'] {
-  --background-ch: 247 248 250;
-  --card-ch: 255 255 255;
-  --card-hover-ch: 250 251 252;
-  --border-ch: 228 231 236;
-  --border-hi-ch: 208 213 221;
-  --foreground-ch: 11 16 32;
-  --muted-ch: 71 84 103;
-  --dim-ch: 91 101 121;
-  --accent-ch: 79 70 229;
-  --accent-hover-ch: 67 56 202;
-  --accent-secondary-ch: 95 107 122;
-  --success-ch: 22 101 52;
-  --warning-ch: 146 64 14;
-  --error-ch: 185 28 28;
-  --on-accent-ch: 255 255 255;
-
-  --grid-line: rgb(var(--foreground-ch) / 0.06);
-  /* A pastel tint faint enough to keep paper from reading as bare white. */
-  --mesh-core: 0.16;
-  --mesh-mid: 0.05;
-  --mesh-vignette: 0.4;
-
-  color-scheme: light;
-  font-family: var(--font-inter), var(--font-dm-sans), sans-serif;
-  /* Rank numbers, scores and volumes must line up in columns. */
-  font-variant-numeric: tabular-nums;
-}
-
-[data-suite='seo'] .demo-stage {
-  color-scheme: light;
-}
-
-/* Type stack: editorial serif for display, Inter for body and UI. Fraunces
-   carries real weights, so headings are not synthesised. */
-[data-suite='seo'] .font-sans {
-  font-family: var(--font-inter), var(--font-dm-sans), sans-serif;
-}
-
-[data-suite='seo'] .font-display {
-  font-family: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  font-variation-settings: 'opsz' 72;
-}
-
-[data-suite='seo'] h1.font-display {
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.06;
-}
-
-/* The particle field is a dark-ground effect; paper does without it. */
-[data-suite='seo'] .demo-particles {
-  display: none;
-}
-
-/* Paper cards: white, hairline, a soft grey lift instead of a dark edge. */
-[data-suite='seo'] .demo-panel {
-  border-color: rgb(var(--foreground-ch) / 0.08);
-  box-shadow:
-    0 1px 2px rgb(16 24 40 / 0.04),
-    0 8px 24px -16px rgb(16 24 40 / 0.14);
-}
-
-[data-suite='seo'] .demo-panel:hover {
-  border-color: rgb(var(--accent-ch) / 0.35);
-}
-
-[data-suite='seo'] .demo-glass {
-  background: rgb(255 255 255 / 0.94);
-  border: 1px solid rgb(var(--foreground-ch) / 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255),
-    0 1px 2px rgb(16 24 40 / 0.05),
-    0 14px 36px -22px rgb(16 24 40 / 0.2);
-}
-
-/* Effects that assumed a dark ground: lighter glows, a thinner ring, and the
-   cursor sheen in indigo at a whisper. */
-[data-suite='seo'] .demo-glow {
-  background-color: rgb(var(--accent-ch) / 0.1);
-}
-
-[data-suite='seo'] .demo-spot {
-  box-shadow:
-    0 0 0 1px rgb(var(--accent-ch) / 0.35),
-    0 0 28px rgb(var(--accent-ch) / 0.16);
-}
-
-[data-suite='seo'] .shadow-glow-accent {
-  box-shadow: 0 0 20px rgb(var(--accent-ch) / 0.18);
-}
-
-[data-suite='seo'] .hover\:shadow-glow-accent-lg:hover {
-  box-shadow: 0 0 28px rgb(var(--accent-ch) / 0.26);
-}
-
-[data-suite='seo'] .demo-sheen::before {
-  background: radial-gradient(
-    380px circle at var(--sheen-x) var(--sheen-y),
-    rgb(var(--accent-ch) / 0.06),
-    transparent 62%
-  );
-}
-
-[data-suite='seo'] .demo-next-pulse {
-  animation-name: demo-next-pulse-paper;
-}
-
-@keyframes demo-next-pulse-paper {
-  0%,
-  to {
-    box-shadow:
-      0 0 0 0 rgb(var(--accent-ch) / 0.28),
-      0 0 18px rgb(var(--accent-ch) / 0.2);
-  }
-  60% {
-    box-shadow:
-      0 0 0 10px rgb(var(--accent-ch) / 0),
-      0 0 24px rgb(var(--accent-ch) / 0.26);
-  }
-}
-
-[data-suite='seo'] .demo-annotation {
-  box-shadow: 0 0 16px rgb(var(--accent-ch) / 0.16);
-}
-
-[data-suite='seo'] .demo-scrim::before {
-  background: rgb(var(--background-ch) / 0.7);
-}
-
-/* Premium micro-interactions, SEO only: rows, stats and cards lift on hover.
-   Applied by class from the step components; instant under reduced motion. */
-[data-suite='seo'] .seo-hover {
-  transition:
-    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-color 0.22s ease,
-    box-shadow 0.22s ease;
-}
-
-[data-suite='seo'] .seo-hover:hover {
-  transform: translateY(-2px);
-  border-color: rgb(var(--accent-ch) / 0.4);
-  box-shadow: 0 10px 24px -14px rgb(16 24 40 / 0.22);
-}
-
-/* ==========================================================================
-   PALETTE FORK — "Chalk", scoped to the EdTech suite. The second light suite,
-   at the warm end: ivory ground, white cards, forest ink, teal-700 accent, a
-   coral companion that only ever paints lines, dividers, dots and the mesh.
-   Green-800 for pass, amber-800 for flag, red-700 for reject.
-
-   Measured on ground #FBF9F4 / card #FFFFFF / worst glass panel #FEF4EA /
-   worst glass scrim #FEF0E0:
-   foreground 13.6 / 14.3 / 13.2 / 12.7 · muted 6.0 / 6.4 / 5.9 / 5.7
-   · dim 5.3 / 5.6 / 5.2 / 5.0 · teal 5.2 / 5.5 / 5.0 / 4.9
-   · hover 7.2 / 7.6 / 7.0 / 6.8 · coral (non-text) 3.4 / 3.6 / 3.3 / 3.2
-   · pass 6.8 / 7.1 / 6.6 / 6.4 · flag 6.7 / 7.1 / 6.6 / 6.3
-   · reject 6.2 / 6.5 / 6.0 / 5.8 · white on teal 5.5 (button text).
-
-   Same light-mode counterparts as Paper, warmed: shadows are a warm grey
-   rather than a cool one, highlights are warm white, and the type stack is
-   Newsreader / Inter (loaded by app/edtech/layout.tsx).
-   ========================================================================== */
-
-[data-suite='edtech'] {
-  --background-ch: 251 249 244;
-  --card-ch: 255 255 255;
-  --card-hover-ch: 253 252 248;
-  --border-ch: 232 227 216;
-  --border-hi-ch: 212 205 189;
-  --foreground-ch: 26 46 42;
-  --muted-ch: 82 99 95;
-  --dim-ch: 92 107 103;
-  --accent-ch: 15 118 110;
-  --accent-hover-ch: 17 94 89;
-  --accent-secondary-ch: 234 88 12;
-  --success-ch: 22 101 52;
-  --warning-ch: 146 64 14;
-  --error-ch: 185 28 28;
-  --on-accent-ch: 255 255 255;
-
-  --grid-line: rgb(var(--foreground-ch) / 0.06);
-  /* A warm tint faint enough to keep ivory from reading as bare paper. */
-  --mesh-core: 0.16;
-  --mesh-mid: 0.05;
-  --mesh-vignette: 0.4;
-
-  color-scheme: light;
-  font-family: var(--font-inter), var(--font-dm-sans), sans-serif;
-  /* Scores, counts and percentages must line up in columns. */
-  font-variant-numeric: tabular-nums;
-}
-
-[data-suite='edtech'] .demo-stage {
-  color-scheme: light;
-}
-
-/* Type stack: a warm humanist serif for display, Inter for body and UI.
-   Newsreader carries a real weight axis, so headings are not synthesised. */
-[data-suite='edtech'] .font-sans {
-  font-family: var(--font-inter), var(--font-dm-sans), sans-serif;
-}
-
-[data-suite='edtech'] .font-display {
-  font-family: var(--font-newsreader), Georgia, 'Times New Roman', serif;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-[data-suite='edtech'] h1.font-display {
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.08;
-}
-
-/* The particle field is a dark-ground effect; chalk does without it. */
-[data-suite='edtech'] .demo-particles {
-  display: none;
-}
-
-/* Chalk cards: white, warm hairline, a soft warm-grey lift. */
-[data-suite='edtech'] .demo-panel {
-  border-color: rgb(var(--foreground-ch) / 0.08);
-  box-shadow:
-    0 1px 2px rgb(38 32 20 / 0.04),
-    0 8px 24px -16px rgb(38 32 20 / 0.14);
-}
-
-[data-suite='edtech'] .demo-panel:hover {
-  border-color: rgb(var(--accent-ch) / 0.35);
-}
-
-[data-suite='edtech'] .demo-glass {
-  background: rgb(255 253 248 / 0.94);
-  border: 1px solid rgb(var(--foreground-ch) / 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255),
-    0 1px 2px rgb(38 32 20 / 0.05),
-    0 14px 36px -22px rgb(38 32 20 / 0.2);
-}
-
-/* Effects that assumed a dark ground: lighter glows, a thinner ring, and the
-   cursor sheen in teal at a whisper. */
-[data-suite='edtech'] .demo-glow {
-  background-color: rgb(var(--accent-ch) / 0.1);
-}
-
-/* The spotlight ring is a UI boundary and must clear 3:1 against the ivory
-   (WCAG 1.4.11). Teal at Paper's 35% composites to ~1.7:1, so Chalk draws
-   the ring in the deeper teal, nearly solid and two device pixels wide — a
-   chalk line that is never only an anti-aliased edge — and keeps the glow a
-   whisper, since the halo is what the ring is measured against. */
-[data-suite='edtech'] .demo-spot {
-  box-shadow:
-    0 0 0 2px rgb(var(--accent-hover-ch) / 0.95),
-    0 0 28px rgb(var(--accent-ch) / 0.12);
-}
-
-[data-suite='edtech'] .shadow-glow-accent {
-  box-shadow: 0 0 20px rgb(var(--accent-ch) / 0.18);
-}
-
-[data-suite='edtech'] .hover\:shadow-glow-accent-lg:hover {
-  box-shadow: 0 0 28px rgb(var(--accent-ch) / 0.26);
-}
-
-[data-suite='edtech'] .demo-sheen::before {
-  background: radial-gradient(
-    380px circle at var(--sheen-x) var(--sheen-y),
-    rgb(var(--accent-ch) / 0.06),
-    transparent 62%
-  );
-}
-
-[data-suite='edtech'] .demo-next-pulse {
-  animation-name: demo-next-pulse-paper;
-}
-
-[data-suite='edtech'] .demo-annotation {
-  box-shadow: 0 0 16px rgb(var(--accent-ch) / 0.16);
-}
-
-[data-suite='edtech'] .demo-scrim::before {
-  background: rgb(var(--background-ch) / 0.7);
-}
-
-/* Premium micro-interactions, EdTech only: rows, stats and cards lift on
-   hover. Applied by class from the step components; instant under reduced
-   motion. */
-[data-suite='edtech'] .edtech-hover {
+.seo-hover,
+.edtech-hover {
   transition:
     translate 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
     border-color 0.22s ease,
     box-shadow 0.22s ease;
 }
 
-/* The lift is the individual `translate` property, not `transform`: rows
-   that entered with .demo-rise keep that animation's filled transform, which
-   would otherwise win over a hover transform. */
-[data-suite='edtech'] .edtech-hover:hover {
+.seo-hover:hover,
+.edtech-hover:hover {
   translate: 0 -2px;
   border-color: rgb(var(--accent-ch) / 0.4);
-  box-shadow: 0 10px 24px -14px rgb(38 32 20 / 0.22);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.8);
 }
 
 /* Progress pulse: one soft emerald sweep down a list when it finishes
@@ -510,9 +159,8 @@
 /* ==========================================================================
    LOOK — "Aurora Glass"  (prototype; opt-in via <html data-look="glass">)
 
-   Same brand accents and semantic colours as Tribunal / Tape. What changes:
-   the neutral chassis cools and lifts, the mesh becomes a visible aurora, and
-   panels turn into frosted glass over it. Everything lives in this block so
+   Same Cynea Dark palette. What changes: the mesh becomes a visible aurora
+   and panels turn into frosted glass over it. Everything lives in this block so
    the look can be compared against the original on the same URL and removed
    by deleting one attribute.
 
@@ -522,18 +170,6 @@
    ========================================================================== */
 
 [data-look='glass'] {
-  /* Tribunal neutrals, cooled. Accents untouched. */
-  --background-ch: 8 12 26;
-  --card-ch: 16 22 44;
-  --card-hover-ch: 22 30 58;
-  --border-ch: 40 50 84;
-  --border-hi-ch: 60 72 112;
-  --foreground-ch: 245 247 253;
-  --muted-ch: 160 170 198;
-  --dim-ch: 142 152 182;
-
-  --grid-line: rgb(var(--foreground-ch) / 0.05);
-
   --mesh-core: 0.5;
   --mesh-mid: 0.2;
   --mesh-c: 0.36;
@@ -544,139 +180,6 @@
   --glass-blur: 16px;
   --glass-sat: 150%;
 }
-
-[data-look='glass'] [data-suite='finance'] {
-  /* Tape neutrals, cooled. Accents untouched. */
-  --background-ch: 6 11 24;
-  --card-ch: 13 21 42;
-  --card-hover-ch: 19 29 56;
-  --border-ch: 36 48 84;
-  --border-hi-ch: 54 68 112;
-  --foreground-ch: 242 246 252;
-  --muted-ch: 156 168 198;
-  --dim-ch: 138 150 180;
-}
-
-[data-look='glass'] [data-suite='legal'] {
-  /* Bar neutrals, lifted. Claret lifts one notch with them so it still
-     clears AA on the lifted card (4.7); every other accent is untouched. */
-  --accent-ch: 222 78 104;
-  --background-ch: 13 9 11;
-  --card-ch: 26 19 20;
-  --card-hover-ch: 34 25 27;
-  --border-ch: 58 44 46;
-  --border-hi-ch: 82 63 66;
-  --foreground-ch: 247 242 235;
-  --muted-ch: 176 166 158;
-  --dim-ch: 150 140 132;
-}
-
-/* Light glass — SEO. Paper's neutrals stay; the glass knobs and every
-   frosted recipe flip to their white-on-pastel form. Panels sit at 78–86%
-   white so ink, muted and dim keep AA over the strongest blob; saturation
-   stays low so the pastels never turn garish under the blur. */
-[data-look='glass'] [data-suite='seo'] {
-  --glass-blur: 16px;
-  --glass-sat: 115%;
-  --mesh-core: 0.55;
-  --mesh-mid: 0.22;
-  --mesh-c: 0.34;
-  --mesh-vignette: 0.3;
-}
-
-[data-look='glass'] [data-suite='seo'] .demo-panel {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.86));
-  border-color: rgb(var(--foreground-ch) / 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.9),
-    0 1px 2px rgb(16 24 40 / 0.05),
-    0 24px 48px -28px rgb(16 24 40 / 0.16);
-}
-
-[data-look='glass'] [data-suite='seo'] .demo-panel:hover {
-  border-color: rgb(var(--accent-ch) / 0.35);
-}
-
-[data-look='glass'] [data-suite='seo'] .demo-glass {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.84));
-  border: 1px solid rgb(var(--accent-ch) / 0.18);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255),
-    0 0 0 1px rgb(var(--accent-ch) / 0.04),
-    0 1px 2px rgb(16 24 40 / 0.05),
-    0 30px 60px -34px rgb(16 24 40 / 0.2);
-}
-
-[data-look='glass'] [data-suite='seo'] [data-chrome='top-strip'],
-[data-look='glass'] [data-suite='seo'] .demo-stage > header {
-  background: rgb(255 255 255 / 0.66);
-}
-
-[data-look='glass'] [data-suite='seo'] .demo-pill {
-  background-color: rgb(255 255 255 / 0.85);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255),
-    0 1px 2px rgb(16 24 40 / 0.06);
-}
-
-[data-look='glass'] [data-suite='seo'] .demo-scrim::before {
-  background: rgb(255 255 255 / 0.62);
-}
-
-/* Warm light glass — EdTech. Chalk's neutrals stay; the frost is a warm
-   white (255 253 248) rather than pure white, so panels read warm-frosted
-   on the ivory rather than cool. Same alphas as Paper's glass: 78–86% on
-   panels, 74–84% on the hero glass. The accent blob is quieter than SEO's
-   because teal-700 is a deep colour and would muddy the middle of the page. */
-[data-look='glass'] [data-suite='edtech'] {
-  --glass-blur: 16px;
-  --glass-sat: 115%;
-  --mesh-core: 0.55;
-  --mesh-mid: 0.22;
-  --mesh-c: 0.22;
-  --mesh-vignette: 0.3;
-}
-
-[data-look='glass'] [data-suite='edtech'] .demo-panel {
-  background: linear-gradient(180deg, rgb(255 253 248 / 0.78), rgb(255 253 248 / 0.86));
-  border-color: rgb(var(--foreground-ch) / 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.9),
-    0 1px 2px rgb(38 32 20 / 0.05),
-    0 24px 48px -28px rgb(38 32 20 / 0.16);
-}
-
-[data-look='glass'] [data-suite='edtech'] .demo-panel:hover {
-  border-color: rgb(var(--accent-ch) / 0.35);
-}
-
-[data-look='glass'] [data-suite='edtech'] .demo-glass {
-  background: linear-gradient(180deg, rgb(255 253 248 / 0.74), rgb(255 253 248 / 0.84));
-  border: 1px solid rgb(var(--accent-ch) / 0.18);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255),
-    0 0 0 1px rgb(var(--accent-ch) / 0.04),
-    0 1px 2px rgb(38 32 20 / 0.05),
-    0 30px 60px -34px rgb(38 32 20 / 0.2);
-}
-
-[data-look='glass'] [data-suite='edtech'] [data-chrome='top-strip'],
-[data-look='glass'] [data-suite='edtech'] .demo-stage > header {
-  background: rgb(255 253 248 / 0.66);
-}
-
-[data-look='glass'] [data-suite='edtech'] .demo-pill {
-  background-color: rgb(255 253 248 / 0.85);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255),
-    0 1px 2px rgb(38 32 20 / 0.06);
-}
-
-[data-look='glass'] [data-suite='edtech'] .demo-scrim::before {
-  background: rgb(255 253 248 / 0.62);
-}
-
-
 
 /* Standard panel: frosted, lit along the top edge, lifted off the aurora. */
 [data-look='glass'] .demo-panel {
@@ -843,16 +346,6 @@
   }
 }
 
-/* Bar has the least headroom of the three accents (claret 4.6:1), so an
-   accent-tinted pill puts claret text on a claret wash and fails AA. Legal's
-   accent pills sit on a near-solid base with a 5% tint and the lighter claret
-   for text — measured 5.3:1 — in both looks. */
-[data-suite='legal'] .demo-pill[data-tone='accent'] {
-  background-color: rgb(var(--card-ch) / 0.92);
-  background-image: linear-gradient(rgb(var(--accent-ch) / 0.05), rgb(var(--accent-ch) / 0.05));
-  color: rgb(var(--accent-hover-ch));
-}
-
 * {
   border-color: var(--border);
 }
@@ -899,6 +392,27 @@ body {
 :focus-visible {
   outline: 2px solid rgb(var(--accent-ch) / 0.75);
   outline-offset: 2px;
+}
+
+/* ==========================================================================
+   CYNEA COMPONENTS — the Leads demo's recipes, shared by every suite.
+   In the components layer so a utility on the element still wins.
+   ========================================================================== */
+
+@layer components {
+  /* Syne headings are 600 unless an element says otherwise. */
+  .font-display {
+    font-weight: 600;
+  }
+
+  /* Guide bubble: near-black blue glass with a cyan hairline. */
+  .demo-guide {
+    background: var(--guide-bg);
+    border: 1px solid rgb(var(--accent-ch) / 0.25);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 18px 50px -24px rgb(0 0 0 / 0.9);
+  }
 }
 
 /* ==========================================================================
@@ -1111,17 +625,19 @@ body {
 }
 
 /* Attention pulse on the primary advance button. */
+/* Built on the primary button's own glow, so the pulse breathes between the
+   resting and hovered glow rather than replacing it. */
 @keyframes demo-next-pulse {
   0%,
   to {
     box-shadow:
       0 0 0 0 rgb(var(--accent-ch) / 0.5),
-      0 0 22px rgb(var(--accent-ch) / 0.35);
+      var(--btn-glow);
   }
   60% {
     box-shadow:
       0 0 0 10px rgb(var(--accent-ch) / 0),
-      0 0 30px rgb(var(--accent-ch) / 0.5);
+      var(--btn-glow-hover);
   }
 }
 

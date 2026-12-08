@@ -70,6 +70,30 @@ export interface Plot {
   gps: boolean;
 }
 
+/**
+ * Copy for a suite's opening hero, laid out as the Leads demo's: mono label,
+ * a two-line H1 whose second line is cyan, subtitle, chips, then Enter.
+ */
+export interface SuiteIntro {
+  heading: string;
+  /** Second line of the H1, in the accent. */
+  headingAccent: string;
+  sub: string;
+  chips: string[];
+}
+
+/** Copy for a suite's closing "Demo complete" screen. */
+export interface SuiteReady {
+  id: string;
+  heading: string;
+  sub: string;
+  bookLabel: string;
+  bookHref: string;
+  replayLabel: string;
+  trustPills: string[];
+  disclaimer: string;
+}
+
 /** Metadata for a demo listed on the hub page. */
 export interface DemoCard {
   slug: string;

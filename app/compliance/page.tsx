@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ComplianceDemo } from './ComplianceDemo';
-import { steps } from '@/demos/compliance/config';
+import { INTRO } from '@/lib/suite';
 
 export const metadata: Metadata = {
   title: 'Compliance — six agents, one workflow · Cynea Demo',
@@ -9,9 +9,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * Bare /compliance is the shareable entry point and opens on step 1. Each
- * subsequent step lives at /compliance/<step>, prerendered by [step]/page.tsx.
+ * Bare /compliance is the shareable entry point and opens on the suite's hero;
+ * Enter goes to step 1. Each step lives at /compliance/<step>, prerendered by
+ * [step]/page.tsx.
  */
 export default function CompliancePage() {
-  return <ComplianceDemo initialStep={steps[0].id} />;
+  return <ComplianceDemo initialStep={INTRO} />;
 }

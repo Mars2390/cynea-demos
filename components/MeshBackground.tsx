@@ -4,8 +4,9 @@ import { meshByStep } from '@/lib/tokens';
 
 /**
  * Ambient gradient mesh. Two large blurred blobs drift on different periods and
- * their hue is re-pointed per step (indigo at intake → emerald in the field →
- * gold at the signed statement), so the background carries the narrative.
+ * their hue is re-pointed per step (cyan with indigo while the work is in
+ * progress → cyan with emerald once checks pass → cyan alone at the close),
+ * so the background carries the narrative.
  *
  * Pure CSS: no canvas, no library. The hue lives in --mesh-a / --mesh-b as
  * channel triplets, transitioned so the shift between steps is a slow fade

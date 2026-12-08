@@ -456,7 +456,7 @@ function AssessPanel({ loaded }: { loaded: boolean }) {
               delayMs={160}
             />
             <div className="min-w-0">
-              <span className="block font-display text-[32px] font-semibold leading-none tracking-display text-success">
+              <span className="block font-display text-[36px] font-semibold leading-none tracking-display text-success">
                 Low
               </span>
               <span className="mt-1.5 block font-mono text-[9px] uppercase tracking-eyebrow text-dim">

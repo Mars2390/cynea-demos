@@ -44,24 +44,30 @@ const config: Config = {
         sans: ['var(--font-dm-sans)', 'sans-serif'],
         mono: ['var(--font-jetbrains-mono)', 'monospace'],
       },
+      // Cynea Dark: buttons and cards share one 14px radius, as in Leads.
       borderRadius: {
         btn: '14px',
-        card: '18px',
-        panel: '22px',
+        card: '14px',
+        panel: '14px',
       },
       boxShadow: {
         'glow-accent': '0 0 24px rgb(var(--accent-ch) / 0.3)',
         'glow-accent-lg': '0 0 40px rgb(var(--accent-ch) / 0.42)',
         'glow-success': '0 0 24px rgb(var(--success-ch) / 0.3)',
-        spot: '0 0 0 1px rgb(var(--accent-ch) / 0.5), 0 0 34px rgb(var(--accent-ch) / 0.26)',
+        // Primary button: resting glow, and the larger one it grows into.
+        btn: 'var(--btn-glow)',
+        'btn-hover': 'var(--btn-glow-hover)',
+        // Dims the whole page except the target, then rings and lights it.
+        spot: '0 0 0 9999px var(--spot-dim), 0 0 0 4px var(--spot-ring), 0 0 30px rgb(var(--accent-ch) / 0.35)',
         panel: '0 18px 50px -24px rgb(0 0 0 / 0.9)',
       },
       letterSpacing: {
         eyebrow: '0.18em',
-        display: '-1.5px',
+        // Syne headings, tracking-tight.
+        display: '-0.025em',
       },
       fontSize: {
-        display: ['60px', { lineHeight: '1.02', letterSpacing: '-1.5px' }],
+        display: ['60px', { lineHeight: '1.05', letterSpacing: '-0.025em' }],
       },
       transitionTimingFunction: {
         demo: 'cubic-bezier(.2,.8,.2,1)',

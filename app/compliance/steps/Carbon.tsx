@@ -36,7 +36,7 @@ export function StepCarbon() {
             </Pill>
           </div>
 
-          <span className="block font-display text-[38px] font-semibold leading-none tracking-display text-foreground">
+          <span className="block font-display text-[36px] font-semibold leading-none tracking-display text-foreground">
             {quarter.label}
           </span>
           <p className="mt-2 text-[13px] text-muted">{quarter.period}</p>

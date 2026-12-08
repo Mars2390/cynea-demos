@@ -48,7 +48,7 @@ export function StepRegistrar() {
             Matching evidence
           </span>
           <div className="flex items-baseline gap-2.5">
-            <span className="font-display text-[38px] font-semibold leading-none tracking-display text-accent">
+            <span className="font-display text-[36px] font-semibold leading-none tracking-display text-accent">
               <Counter to={auditRequest.eventsMatched} run={loaded} />
             </span>
             <span className="text-[13px] text-muted">
