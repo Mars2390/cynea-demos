@@ -5,6 +5,7 @@ import type { SuiteIntro, SuiteReady } from '@/lib/types';
 import { Button } from './ui/Button';
 import { Pill } from './ui/Pill';
 import { DemoBanner } from './DemoBanner';
+import { HubLink } from './HubLink';
 
 /**
  * Both full-screen bookends of a suite share the Leads hero layout: a centred
@@ -26,6 +27,7 @@ function HeroColumn({ children }: { children: React.ReactNode }) {
   return (
     <div className="demo-stage relative flex min-h-screen flex-col">
       <DemoBanner />
+      <HubLink corner />
       <main className="relative z-10 flex flex-1 flex-col">
         <div className="demo-step-in flex flex-1 items-center justify-center overflow-hidden px-6 py-16">
           <div className="relative w-full max-w-[640px] text-center">

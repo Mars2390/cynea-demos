@@ -8,6 +8,7 @@ import { MeshBackground } from './MeshBackground';
 import { TopProgressBar } from './TopProgressBar';
 import { LookSwitch } from './LookSwitch';
 import { DemoBanner, bannerChip } from './DemoBanner';
+import { HubLink } from './HubLink';
 
 /**
  * Chrome shared by every agent demo:
@@ -70,6 +71,10 @@ export function DemoShell({
       <header className="border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-baseline gap-2.5">
+            <HubLink />
+            <span aria-hidden className="text-border-hi">
+              |
+            </span>
             <Link
               href="/"
               className="font-display text-[18px] font-semibold tracking-display text-foreground transition-colors hover:text-accent sm:text-[19px]"
